@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=0.7" />
+<title>Asset Manager — Extract & Attach Images</title>
+
+<!-- LOCAL FILES -->
+<script src="xlsx.full.min.js"></script>
+<script src="tesseract.min.js"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header><strong>Service Engineer — Asset Visual Manager</strong></header>
+
+<main>
+    <div class="controls">
+        <input id="excelInput" type="file" accept=".xlsx,.xls" />
+        <button id="extractBtn" class="primary" disabled>Extract (asset + description)</button>
+        <button id="clearAllBtn" class="small danger">Clear All</button>
+    </div>
+
+    <div class="controls" style="margin-top:10px;">
+        <button id="exportAllBtn" class="small">Export All (.daf)</button>
+        <input id="importDafInput" type="file" accept=".daf" style="display:none;">
+        <button id="importDafBtn" class="small">Import .daf</button>
+        <button id="sendEmailBtn" class="small">Send to Customer Support</button>
+        <button id="scanOcrBtn" class="small scan">Scan OCR</button>
+    </div>
+
+    <div class="muted">Select an Excel file (first sheet parsed). Extraction finds asset id patterns (e.g. WDE1234) and captures row description.</div>
+
+    <div id="assetContainer"><div class="muted">After extraction, asset buttons will appear here.</div></div>
+</main>
+
+<!-- Asset Modal -->
+<div id="assetModal" class="modal" aria-hidden="true">
+    <div class="modalCard" role="dialog" aria-modal="true">
+        <div class="modalHeader">
+            <div><strong id="modalTitle">Asset</strong></div>
+            <div id="modalHeaderControls">
+                <button id="exportImageBtn" class="small">Export as Image</button>
+                <button id="closeAssetBtn" class="small">Close</button>
+            </div>
+        </div>
+        <div class="modalBody">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:260px;">
+                    <label>Asset ID</label>
+                    <input id="assetId" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-bottom:8px;">
+                    <label>Description</label>
+                    <textarea id="assetFullDesc" rows="4" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"></textarea>
+                </div>
+                <hr>
+                <div>
+                    <strong>Camera</strong>
+                    <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <button id="openCamera" class="small">Open Camera</button>
+                        <button id="takePhoto" class="small" style="display:none;">Take Photo</button>
+                        <button id="stopCamera" class="small" style="display:none;">Stop Camera</button>
+                    </div>
+                    <video id="cameraView" autoplay playsinline style="margin-top:10px; width:100%; max-height:280px; display:none; border-radius:8px; background:#000;"></video>
+                </div>
+                <div style="flex:1;min-width:260px;">
+                    <label>Engineer Report</label>
+                    <textarea id="engineerReport" rows="4" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"></textarea>
+                    <div style="margin-top:10px;">
+                        <button id="saveAssetBtn" class="small">Save</button>
+                        <button id="clearAttachments" class="small">Clear Attachments</button>
+                        <button id="attachFromFilesBtn" class="small">Attach From Files</button>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div>
+                <strong>Attachments</strong> <span id="savedInfo" class="muted">Attachments: 0</span>
+                <div id="attachments" style="margin-top:12px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File picker modal -->
+<div id="filePickerModal" class="modal" aria-hidden="true">
+    <div class="modalCard">
+        <div class="modalHeader">
+            <div><strong>Select files</strong></div>
+            <div><button id="closeFilePicker" class="small">Close</button></div>
+        </div>
+        <div class="modalBody">
+            <input id="filePickerInput" type="file" accept="image/*" multiple>
+            <div id="filePickerGrid" style="margin-top:12px;"></div>
+            <div style="margin-top:12px;">
+                <button id="attachSelected" class="small">Attach selected</button>
+                <button id="cancelFilePicker" class="small">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OCR Scanner Modal -->
+<div id="ocrModal" class="modal" aria-hidden="true">
+    <div class="modalCard" style="max-width:600px;height:auto;">
+        <div class="modalHeader">
+            <div><strong>OCR Scanner</strong></div>
+            <div><button id="closeOcrBtn" class="small">Close</button></div>
+        </div>
+        <div class="modalBody" style="text-align:center;">
+            <video id="ocrVideo" autoplay playsinline style="width:100%;border-radius:8px;background:#000;"></video>
+            <div id="ocrStatus" class="muted" style="margin-top:10px;">Scanning...</div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
