@@ -452,6 +452,19 @@ async function processOcrFrame(){
     } catch (e) {}
 
     // Scan again in 1 second
-    setTimeout(processOcrFrame, 1000);
+    setTimeout(processOcrFrame, 500);
 }
+// Updated file input change handler to enable Extract button
+const fileInput = document.getElementById('fileInput');
+const extractButton = document.getElementById('extractButton');
 
+fileInput.addEventListener('change', function() {
+    if (fileInput.files.length > 0) {
+        extractButton.disabled = false; // Enable Extract button
+    } else {
+        extractButton.disabled = true; // Disable Extract button
+    }
+});
+
+// Initial state
+extractButton.disabled = true; // Ensure button is disabled on load
